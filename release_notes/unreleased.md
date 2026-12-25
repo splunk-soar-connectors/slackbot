@@ -1,3 +1,5 @@
-# Bug Fixes
+# Breaking Changes
 
-* Bundled the missing `sh` dependency so the connector can load on SOAR.
+# Features
+
+# Bug Fixes
