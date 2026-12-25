@@ -275,6 +275,10 @@
             {
                 "module": "slack_sdk",
                 "input_file": "wheels/shared/slack_sdk-3.43.0-py2.py3-none-any.whl"
+            },
+            {
+                "module": "sh",
+                "input_file": "wheels/shared/sh-1.12.14-py2.py3-none-any.whl"
             }
         ]
     },
@@ -287,6 +291,10 @@
             {
                 "module": "slack_sdk",
                 "input_file": "wheels/shared/slack_sdk-3.43.0-py2.py3-none-any.whl"
+            },
+            {
+                "module": "sh",
+                "input_file": "wheels/shared/sh-1.12.14-py2.py3-none-any.whl"
             }
         ]
     }
