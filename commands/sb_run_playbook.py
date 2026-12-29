@@ -29,8 +29,14 @@ class RunPlaybookCommand(Command):
         parser.add_argument("container", type=int, help="ID of container to run playbook on")
         playbook_group = parser.add_mutually_exclusive_group(required=True)
         playbook_group.add_argument("-n", "--name", help="Name of the playbook to run")
-        playbook_group.add_argument("-i", "--id", dest="playbook_id", type=int, help="ID of the playbook to run")
-        parser.add_argument("-r", "--repo", help="Name of the repo the playbook is in (required if playbook argument is a name, and not an ID)")
+        playbook_group.add_argument(
+            "-i", "--id", dest="playbook_id", type=int, help="ID of the playbook to run"
+        )
+        parser.add_argument(
+            "-r",
+            "--repo",
+            help="Name of the repo the playbook is in (required if playbook argument is a name, and not an ID)",
+        )
 
     def _process_args(self, parsed_args) -> Result:
         request_body = {}
@@ -40,7 +46,9 @@ class RunPlaybookCommand(Command):
         playbook_id = getattr(parsed_args, "playbook_id", None)
         if playbook_id is None:
             if not hasattr(parsed_args, "repo"):
-                return FailureResult("repo argument is required when supplying playbook name instead of playbook ID")
+                return FailureResult(
+                    "repo argument is required when supplying playbook name instead of playbook ID"
+                )
             playbook_id = f"{parsed_args.repo}/{parsed_args.name}"
 
         request_body["playbook_id"] = playbook_id
@@ -54,7 +62,9 @@ class RunPlaybookCommand(Command):
 
         request_body = request_body_result.result
         try:
-            playbook_run_request = self.slack_bot._soar_post(SoarRestEndpoint.PLAYBOOK_RUN, body=request_body)
+            playbook_run_request = self.slack_bot._soar_post(
+                SoarRestEndpoint.PLAYBOOK_RUN, body=request_body
+            )
             resp = playbook_run_request.json()
         except Exception as e:
             return f"Failed to run playbook: Could not connect to Phantom REST endpoint: {e}"
@@ -72,8 +82,14 @@ class RunPlaybookCommand(Command):
 
         container_url = f"{self.slack_bot.phantom_url}mission/{container_id}"
 
-        self.slack_bot._post_message(f"Container URL: {container_url}", self.channel, code_block=False)
+        self.slack_bot._post_message(
+            f"Container URL: {container_url}", self.channel, code_block=False
+        )
 
         return "\n".join(
-            [f"Playbook: {playbook_id}", f"Playbook run ID: {run_id}", "Playbook queueing result: Playbook run successfully queued"]
+            [
+                f"Playbook: {playbook_id}",
+                f"Playbook run ID: {run_id}",
+                "Playbook queueing result: Playbook run successfully queued",
+            ]
         )

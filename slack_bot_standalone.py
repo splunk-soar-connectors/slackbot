@@ -145,19 +145,37 @@ class SlackBot:
 
         return f'"{value}"'
 
-    def _soar_get(self, endpoint: SoarRestEndpoint, query_parameters: Optional[dict] = None, path_postfix: str = ""):
+    def _soar_get(
+        self,
+        endpoint: SoarRestEndpoint,
+        query_parameters: Optional[dict] = None,
+        path_postfix: str = "",
+    ):
         """Make a SOAR GET request."""
         url = f"{endpoint.url(self.base_url)}{path_postfix}{create_query_string(query_parameters)}"
 
         logging.debug("Sending GET request to SOAR URL: %s", url)
-        return requests.get(url, headers=self.headers, auth=self.auth, verify=self.verify, timeout=SLACK_BOT_DEFAULT_TIMEOUT)
+        return requests.get(
+            url,
+            headers=self.headers,
+            auth=self.auth,
+            verify=self.verify,
+            timeout=SLACK_BOT_DEFAULT_TIMEOUT,
+        )
 
     def _soar_post(self, endpoint: SoarRestEndpoint, body: Optional[dict] = None):
         """Make a SOAR POST request."""
         url = endpoint.url(self.base_url)
 
         logging.debug("Sending POST request to SOAR URL: %s", url)
-        return requests.post(url, json=body, headers=self.headers, auth=self.auth, verify=self.verify, timeout=SLACK_BOT_DEFAULT_TIMEOUT)
+        return requests.post(
+            url,
+            json=body,
+            headers=self.headers,
+            auth=self.auth,
+            verify=self.verify,
+            timeout=SLACK_BOT_DEFAULT_TIMEOUT,
+        )
 
     def _get_apps_by_app_ids(self, app_ids) -> Result:
         """Return information for the specified app IDs."""
@@ -169,7 +187,9 @@ class SlackBot:
         }
 
         try:
-            get_apps_request = self._soar_get(SoarRestEndpoint.APP, query_parameters=query_parameters)
+            get_apps_request = self._soar_get(
+                SoarRestEndpoint.APP, query_parameters=query_parameters
+            )
             get_apps_request.raise_for_status()
             apps_info = get_apps_request.json()
         except Exception as e:
@@ -190,7 +210,9 @@ class SlackBot:
         }
 
         try:
-            get_assets_request = self._soar_get(SoarRestEndpoint.ASSET, query_parameters=query_parameters)
+            get_assets_request = self._soar_get(
+                SoarRestEndpoint.ASSET, query_parameters=query_parameters
+            )
             get_assets_request.raise_for_status()
             assets_info = get_assets_request.json()
         except Exception as e:
@@ -216,7 +238,11 @@ class SlackBot:
         """
 
         sanitized_string = (
-            input_string.replace("\u2014", "--").replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
+            input_string.replace("\u2014", "--")
+            .replace("\u2018", "'")
+            .replace("\u2019", "'")
+            .replace("\u201c", '"')
+            .replace("\u201d", '"')
         )
 
         while (left_index := sanitized_string.find("<")) > -1:
@@ -229,7 +255,9 @@ class SlackBot:
                 url = sanitized_string[pipe_index + 1 : right_index]
             else:
                 url = sanitized_string[left_index + 1 : right_index]
-            sanitized_string = sanitized_string.replace(sanitized_string[left_index : right_index + 1], url, 1)
+            sanitized_string = sanitized_string.replace(
+                sanitized_string[left_index : right_index + 1], url, 1
+            )
 
         return sanitized_string
 
@@ -253,7 +281,9 @@ class SlackBot:
             requests.post(url, data=body, timeout=SLACK_BOT_DEFAULT_TIMEOUT)
             self._post_message(message[last_newline + 1 :], channel, code_block=code_block)
 
-    def _parse_action_parameters(self, actual_parameters: list, expected_parameters: dict, target: dict) -> Result:
+    def _parse_action_parameters(
+        self, actual_parameters: list, expected_parameters: dict, target: dict
+    ) -> Result:
         """Verify the action parameters match the expected parameters and add them to the target."""
         if not actual_parameters and expected_parameters:
             for parameter_info in expected_parameters.values():
@@ -365,7 +395,11 @@ class SlackBot:
                 return False
 
     def _create_parser(self, channel):
-        parser = argparse.ArgumentParser(exit_on_error=False, prog="@<bot_username>", formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+        parser = argparse.ArgumentParser(
+            exit_on_error=False,
+            prog="@<bot_username>",
+            formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+        )
 
         subparsers = parser.add_subparsers(title="commands")
         for slack_bot_command in AVAILABLE_COMMANDS:
@@ -433,7 +467,9 @@ def main():
         bot_token = state.get(SLACK_BOT_JSON_BOT_TOKEN)
         socket_token = state.get(SLACK_BOT_JSON_SOCKET_TOKEN)
         soar_auth_token = state.get(SLACK_BOT_JSON_SOAR_AUTH_TOKEN)
-        command_permissions = {permission: state.get(permission.value, False) for permission in CommandPermission}
+        command_permissions = {
+            permission: state.get(permission.value, False) for permission in CommandPermission
+        }
         permitted_users = state.get(SLACK_BOT_JSON_PERMITTED_USERS)
         log_level = state.get(SLACK_BOT_JSON_LOG_LEVEL)
         verify_server_cert = state.get(SLACK_BOT_JSON_VERIFY_SERVER_CERT, True)
@@ -496,7 +532,9 @@ def main():
     try:
         sat = bot_config.SOCKET_TOKEN
         if not isinstance(sat, str):
-            logging.error("The SOCKET_TOKEN entry in the bot_config file appears to not be a string")
+            logging.error(
+                "The SOCKET_TOKEN entry in the bot_config file appears to not be a string"
+            )
             fail = True
     except Exception:
         logging.exception("Could not find a SOCKET_TOKEN entry in bot_config file")
@@ -514,7 +552,9 @@ def main():
     try:
         vc = bot_config.VERIFY_CERT
         if not isinstance(vc, bool):
-            logging.error("The VERIFY_CERT entry in the bot_config file appears to not be a boolean")
+            logging.error(
+                "The VERIFY_CERT entry in the bot_config file appears to not be a boolean"
+            )
             fail = True
     except Exception:
         logging.exception("Could not find a VERIFY_CERT entry in bot_config file")
@@ -524,7 +564,9 @@ def main():
         pt = bot_config.PHANTOM_TOKEN
         has_token = True
         if not isinstance(pt, str):
-            logging.error("The PHANTOM_TOKEN entry in the bot_config file appears to not be a string")
+            logging.error(
+                "The PHANTOM_TOKEN entry in the bot_config file appears to not be a string"
+            )
             fail = True
     except Exception:
         pt = ""
@@ -538,10 +580,14 @@ def main():
         has_basic = True
 
         if not isinstance(pn, str):
-            logging.error("The PHANTOM_USERNAME entry in the bot_config file appears to not be a string")
+            logging.error(
+                "The PHANTOM_USERNAME entry in the bot_config file appears to not be a string"
+            )
             fail = True
         if not isinstance(pp, str):
-            logging.error("The PHANTOM_PASSWORD entry in the bot_config file appears to not be a string")
+            logging.error(
+                "The PHANTOM_PASSWORD entry in the bot_config file appears to not be a string"
+            )
             fail = True
     except Exception:
         auth = ()
@@ -555,7 +601,11 @@ def main():
         fail = True
 
     try:
-        resp = requests.post("https://slack.com/api/auth.test", data={"token": bot_config.BOT_TOKEN}, timeout=SLACK_BOT_DEFAULT_TIMEOUT)
+        resp = requests.post(
+            "https://slack.com/api/auth.test",
+            data={"token": bot_config.BOT_TOKEN},
+            timeout=SLACK_BOT_DEFAULT_TIMEOUT,
+        )
         resp_json = resp.json()
     except Exception:
         logging.exception("Could not connect to Slack REST endpoint for auth check")

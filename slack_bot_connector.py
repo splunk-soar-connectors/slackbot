@@ -145,7 +145,9 @@ def process_payload(payload, answer_path):
             with open(answer_path) as read_old_file:
                 old_payload = json.loads(read_old_file.read())
         except Exception as e:
-            return HttpResponse(f"Error while reading data from file: {e}", content_type="text/plain", status=400)
+            return HttpResponse(
+                f"Error while reading data from file: {e}", content_type="text/plain", status=400
+            )
         current_user_id = payload.get("user").get("id")
         if current_user_id not in old_payload.get("replies_from"):
             old_payload["payloads"].append(payload)
@@ -166,25 +168,35 @@ def handle_request(request, path):
         state_dir = f"{APPS_STATE_PATH}/{SLACK_BOT_APP_ID}"
 
         if not payload:
-            return HttpResponse(SLACK_BOT_ERROR_PAYLOAD_NOT_FOUND, content_type="text/plain", status=400)
+            return HttpResponse(
+                SLACK_BOT_ERROR_PAYLOAD_NOT_FOUND, content_type="text/plain", status=400
+            )
 
         callback_id = payload.get("callback_id")
         # rest_log(f'Callback_id: {callback_id}')
         if not callback_id:
-            return HttpResponse(SLACK_BOT_ERROR_CALLBACK_ID_NOT_FOUND, content_type="text/plain", status=400)
+            return HttpResponse(
+                SLACK_BOT_ERROR_CALLBACK_ID_NOT_FOUND, content_type="text/plain", status=400
+            )
 
         try:
             callback_json = json.loads(UnicodeDammit(callback_id).unicode_markup)
         except Exception as e:
             # rest_log(f'Callback parse error')
-            return HttpResponse(SLACK_BOT_ERROR_PARSE_JSON_FROM_CALLBACK_ID.format(error=e), content_type="text/plain", status=400)
+            return HttpResponse(
+                SLACK_BOT_ERROR_PARSE_JSON_FROM_CALLBACK_ID.format(error=e),
+                content_type="text/plain",
+                status=400,
+            )
 
         asset_id = callback_json.get("asset_id")
         # rest_log(f'Asset retrieved: {asset_id}')
         try:
             int(asset_id)
         except ValueError:
-            return HttpResponse(SLACK_BOT_ERROR_STATE_FILE_NOT_FOUND, content_type="text/plain", status=400)
+            return HttpResponse(
+                SLACK_BOT_ERROR_STATE_FILE_NOT_FOUND, content_type="text/plain", status=400
+            )
 
         state_filename = f"{asset_id}_state.json"
         state_dir = f"{APPS_STATE_PATH}/{SLACK_BOT_APP_ID}"
@@ -195,7 +207,11 @@ def handle_request(request, path):
                 state_file_data = state_file_obj.read()
                 state = json.loads(state_file_data)
         except Exception as e:
-            return HttpResponse(SLACK_BOT_ERROR_UNABLE_TO_READ_STATE_FILE.format(error=e), content_type="text/plain", status=400)
+            return HttpResponse(
+                SLACK_BOT_ERROR_UNABLE_TO_READ_STATE_FILE.format(error=e),
+                content_type="text/plain",
+                status=400,
+            )
 
         my_token = state.get("token")
         if my_token:
@@ -214,12 +230,16 @@ def handle_request(request, path):
         # rest_log(f'Question ID: {qid}')
 
         if not qid:
-            return HttpResponse(SLACK_BOT_ERROR_ANSWER_FILE_NOT_FOUND, content_type="text/plain", status=400)
+            return HttpResponse(
+                SLACK_BOT_ERROR_ANSWER_FILE_NOT_FOUND, content_type="text/plain", status=400
+            )
 
         answer_filename = f"{qid}.json"
         answer_path = f"{state_dir}/{answer_filename}"
         if not _is_safe_path(state_dir, answer_path):
-            return HttpResponse(SLACK_BOT_ERROR_INVALID_FILE_PATH, content_type="text/plain", status=400)
+            return HttpResponse(
+                SLACK_BOT_ERROR_INVALID_FILE_PATH, content_type="text/plain", status=400
+            )
 
         final_payload = process_payload(payload, answer_path)
 
@@ -227,13 +247,19 @@ def handle_request(request, path):
             with open(answer_path, "w") as answer_file:  # nosemgrep
                 answer_file.write(json.dumps(final_payload))
         except Exception as e:
-            return HttpResponse(SLACK_BOT_ERROR_WHILE_WRITING_ANSWER_FILE.format(error=e), content_type="text/plain", status=400)
+            return HttpResponse(
+                SLACK_BOT_ERROR_WHILE_WRITING_ANSWER_FILE.format(error=e),
+                content_type="text/plain",
+                status=400,
+            )
 
         confirmation = callback_json.get("confirmation", "Received response")
         return HttpResponse(f"Response: {confirmation}", content_type="text/plain", status=200)
 
     except Exception as e:
-        return HttpResponse(SLACK_BOT_ERROR_PROCESS_RESPONSE.format(error=e), content_type="text/plain", status=500)
+        return HttpResponse(
+            SLACK_BOT_ERROR_PROCESS_RESPONSE.format(error=e), content_type="text/plain", status=500
+        )
 
 
 # Define the App Class
@@ -277,7 +303,9 @@ class SlackBotConnector(phantom.BaseConnector):
         self._bot_token = config.get(SLACK_BOT_JSON_BOT_TOKEN)
         self._socket_token = config.get(SLACK_BOT_JSON_SOCKET_TOKEN)
         self._soar_auth_token = config.get(SLACK_BOT_JSON_SOAR_AUTH_TOKEN)
-        self._command_permissions = {permission: config.get(permission.value, False) for permission in CommandPermission}
+        self._command_permissions = {
+            permission: config.get(permission.value, False) for permission in CommandPermission
+        }
         self._permitted_users = config.get(SLACK_BOT_JSON_PERMITTED_USERS, False)
         self._log_level = config.get(SLACK_BOT_JSON_LOG_LEVEL)
         self._verify_server_cert = config.get(SLACK_BOT_JSON_VERIFY_SERVER_CERT, True)
@@ -308,13 +336,19 @@ class SlackBotConnector(phantom.BaseConnector):
                 self._state[SLACK_BOT_JSON_BOT_TOKEN] = self.encrypt_state(self._bot_token, "bot")
 
             if self._socket_token:
-                self._state[SLACK_BOT_JSON_SOCKET_TOKEN] = self.encrypt_state(self._socket_token, "socket")
+                self._state[SLACK_BOT_JSON_SOCKET_TOKEN] = self.encrypt_state(
+                    self._socket_token, "socket"
+                )
 
             if self._soar_auth_token:
-                self._state[SLACK_BOT_JSON_SOAR_AUTH_TOKEN] = self.encrypt_state(self._soar_auth_token, "soar_auth")
+                self._state[SLACK_BOT_JSON_SOAR_AUTH_TOKEN] = self.encrypt_state(
+                    self._soar_auth_token, "soar_auth"
+                )
 
         except Exception as e:
-            self.debug_print(f"{SLACK_BOT_ENCRYPTION_ERROR}: {self._get_error_message_from_exception(e)}")
+            self.debug_print(
+                f"{SLACK_BOT_ENCRYPTION_ERROR}: {self._get_error_message_from_exception(e)}"
+            )
             return self.set_status(phantom.APP_ERROR, SLACK_BOT_ENCRYPTION_ERROR)
 
         self._state[SLACK_BOT_STATE_IS_ENCRYPTED] = True
@@ -345,7 +379,9 @@ class SlackBotConnector(phantom.BaseConnector):
         phantom_base_url = resp_json.get("base_url")
 
         if not phantom_base_url:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_BASE_URL_NOT_FOUND))
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_BASE_URL_NOT_FOUND)
+            )
 
         def replace_port(parsed_url, new_port):
             return parsed_url._replace(netloc=f"{parsed_url.hostname}:{new_port}")
@@ -359,7 +395,11 @@ class SlackBotConnector(phantom.BaseConnector):
             if self._is_port_in_use(soar_hostname, SOAR_NRI_HTTPS_PORT):
                 phantom_base_url = replace_port(parsed_base_url, SOAR_NRI_HTTPS_PORT).geturl()
             else:
-                return RetVal(action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_BASE_URL_UNREACHABLE))
+                return RetVal(
+                    action_result.set_status(
+                        phantom.APP_ERROR, SLACK_BOT_ERROR_BASE_URL_UNREACHABLE
+                    )
+                )
 
         self.debug_print(f"Set SOAR base URL for Slack Bot to {phantom_base_url}")
         return RetVal(phantom.APP_SUCCESS, phantom_base_url)
@@ -368,7 +408,12 @@ class SlackBotConnector(phantom.BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_EMPTY_RESPONSE.format(code=response.status_code)), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, SLACK_BOT_ERROR_EMPTY_RESPONSE.format(code=response.status_code)
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, is bound to be an error
@@ -401,7 +446,10 @@ class SlackBotConnector(phantom.BaseConnector):
         except Exception as e:
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, SLACK_BOT_ERROR_UNABLE_TO_PARSE_JSON_RESPONSE.format(error=self._get_error_message_from_exception(e))
+                    phantom.APP_ERROR,
+                    SLACK_BOT_ERROR_UNABLE_TO_PARSE_JSON_RESPONSE.format(
+                        error=self._get_error_message_from_exception(e)
+                    ),
                 ),
                 None,
             )
@@ -431,7 +479,12 @@ class SlackBotConnector(phantom.BaseConnector):
                 action_result.add_debug_data({"r_headers": r.headers})
             else:
                 action_result.add_debug_data({"r_text": "r is None"})
-                return RetVal(action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_NO_RESPONSE_FROM_SERVER), None)
+                return RetVal(
+                    action_result.set_status(
+                        phantom.APP_ERROR, SLACK_BOT_ERROR_NO_RESPONSE_FROM_SERVER
+                    ),
+                    None,
+                )
 
         # There are just too many differences in the response to handle all of them in the same function
         if "json" in r.headers.get("Content-Type", ""):
@@ -478,24 +531,37 @@ class SlackBotConnector(phantom.BaseConnector):
 
         return error_text
 
-    def _make_rest_call(self, action_result, rest_url, verify, method=requests.get, headers={}, body={}):
+    def _make_rest_call(
+        self, action_result, rest_url, verify, method=requests.get, headers={}, body={}
+    ):
         try:
             r = method(rest_url, verify=verify, headers=headers, data=json.dumps(body))
         except Exception as e:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, f"{SLACK_BOT_ERROR_REST_CALL_FAILED}. {self._get_error_message_from_exception(e)}"),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"{SLACK_BOT_ERROR_REST_CALL_FAILED}. {self._get_error_message_from_exception(e)}",
+                ),
                 None,
             )
 
         try:
             resp_json = r.json()
         except Exception:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_UNABLE_TO_DECODE_JSON_RESPONSE), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, SLACK_BOT_ERROR_UNABLE_TO_DECODE_JSON_RESPONSE
+                ),
+                None,
+            )
 
         if "failed" in resp_json:
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, "{}. Message: {}".format(SLACK_BOT_ERROR_REST_CALL_FAILED, resp_json.get("message", "NA"))
+                    phantom.APP_ERROR,
+                    "{}. Message: {}".format(
+                        SLACK_BOT_ERROR_REST_CALL_FAILED, resp_json.get("message", "NA")
+                    ),
                 ),
                 None,
             )
@@ -508,17 +574,32 @@ class SlackBotConnector(phantom.BaseConnector):
         if resp_json:
             details = json.dumps(resp_json).replace("{", "{{").replace("}", "}}")
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error from server: Status code: {r.status_code} Details: {details}"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Error from server: Status code: {r.status_code} Details: {details}",
+            ),
+            None,
+        )
 
     def _make_slack_rest_call(self, action_result, endpoint, body, headers={}, files={}):
         body.update({"token": self._bot_token})
 
         # send api call to slack
         try:
-            response = requests.post(f"{self._base_url}{endpoint}", data=body, headers=headers, files=files, timeout=SLACK_BOT_DEFAULT_TIMEOUT)
+            response = requests.post(
+                f"{self._base_url}{endpoint}",
+                data=body,
+                headers=headers,
+                files=files,
+                timeout=SLACK_BOT_DEFAULT_TIMEOUT,
+            )
         except Exception as e:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, f"{SLACK_BOT_ERROR_SERVER_CONNECTION}. {self._get_error_message_from_exception(e)}"),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"{SLACK_BOT_ERROR_SERVER_CONNECTION}. {self._get_error_message_from_exception(e)}",
+                ),
                 None,
             )
 
@@ -539,7 +620,9 @@ class SlackBotConnector(phantom.BaseConnector):
         """
         try:
             if not float(parameter).is_integer():
-                action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_INVALID_INT.format(key=key))
+                action_result.set_status(
+                    phantom.APP_ERROR, SLACK_BOT_ERROR_INVALID_INT.format(key=key)
+                )
                 return None
 
             parameter = int(parameter)
@@ -548,10 +631,14 @@ class SlackBotConnector(phantom.BaseConnector):
             return None
 
         if parameter < 0:
-            action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_NEGATIVE_INT.format(key=key))
+            action_result.set_status(
+                phantom.APP_ERROR, SLACK_BOT_ERROR_NEGATIVE_INT.format(key=key)
+            )
             return None
         if not allow_zero and parameter == 0:
-            action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_NEGATIVE_AND_ZERO_INT.format(key=key))
+            action_result.set_status(
+                phantom.APP_ERROR, SLACK_BOT_ERROR_NEGATIVE_AND_ZERO_INT.format(key=key)
+            )
             return None
 
         return parameter
@@ -567,7 +654,11 @@ class SlackBotConnector(phantom.BaseConnector):
 
         action_result.add_data(resp_json)
 
-        self.save_progress("Auth check to Slack passed. Configuring app for team, {}".format(resp_json.get("team", "Unknown Team")))
+        self.save_progress(
+            "Auth check to Slack passed. Configuring app for team, {}".format(
+                resp_json.get("team", "Unknown Team")
+            )
+        )
 
         bot_username = resp_json.get("user")
         bot_user_id = resp_json.get("user_id")
@@ -617,7 +708,9 @@ class SlackBotConnector(phantom.BaseConnector):
             try:
                 if SLACK_BOT_PROCESS_NAME in sh.ps("ww", pid):  # pylint: disable=E1101
                     self.save_progress(f"Detected Slack Bot running with pid {pid}")
-                    return action_result.set_status(phantom.APP_SUCCESS, SLACK_BOT_SUCCESS_SLACK_BOT_RUNNING)
+                    return action_result.set_status(
+                        phantom.APP_SUCCESS, SLACK_BOT_SUCCESS_SLACK_BOT_RUNNING
+                    )
             except Exception:
                 pass
 
@@ -632,14 +725,20 @@ class SlackBotConnector(phantom.BaseConnector):
                     f"Found an old version of {SLACK_BOT_PROCESS_NAME} running with PID {old_pid}. "
                     "Please stop it before trying to start a new bot."
                 )
-                return action_result.set_status(phantom.APP_SUCCESS, SLACK_BOT_ERROR_OLD_SLACK_BOT_VERSION_RUNNING)
+                return action_result.set_status(
+                    phantom.APP_SUCCESS, SLACK_BOT_ERROR_OLD_SLACK_BOT_VERSION_RUNNING
+                )
             elif asset_id in ps_out:  # pylint: disable=E1101
                 self._state["pid"] = int(old_pid)
-                return action_result.set_status(phantom.APP_SUCCESS, SLACK_BOT_ERROR_SLACK_BOT_RUNNING_WITH_SAME_BOT_TOKEN)
+                return action_result.set_status(
+                    phantom.APP_SUCCESS, SLACK_BOT_ERROR_SLACK_BOT_RUNNING_WITH_SAME_BOT_TOKEN
+                )
         except Exception:
             pass
 
-        slack_bot_filename = os.path.join(os.path.dirname(os.path.realpath(__file__)), SLACK_BOT_PROCESS_NAME)
+        slack_bot_filename = os.path.join(
+            os.path.dirname(os.path.realpath(__file__)), SLACK_BOT_PROCESS_NAME
+        )
 
         # check if the socket token is valid
         headers = {"Authorization": f"Bearer {self._socket_token}"}
@@ -670,22 +769,34 @@ class SlackBotConnector(phantom.BaseConnector):
                 if SLACK_BOT_PROCESS_NAME in sh.ps("ww", pid):  # pylint: disable=E1101
                     try:
                         sh.kill(pid)  # pylint: disable=E1101
-                        return action_result.set_status(phantom.APP_SUCCESS, SLACK_BOT_SUCCESS_SLACK_BOT_STOPPED)
+                        return action_result.set_status(
+                            phantom.APP_SUCCESS, SLACK_BOT_SUCCESS_SLACK_BOT_STOPPED
+                        )
                     except Exception:
-                        return action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_COUDNT_STOP_SLACK_BOT)
+                        return action_result.set_status(
+                            phantom.APP_ERROR, SLACK_BOT_ERROR_COUDNT_STOP_SLACK_BOT
+                        )
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_SLACK_BOT_NOT_RUNNING)
+                return action_result.set_status(
+                    phantom.APP_ERROR, SLACK_BOT_ERROR_SLACK_BOT_NOT_RUNNING
+                )
         else:
             try:
                 ps_out = sh.grep(sh.ps("ww", "aux"), SLACK_BOT_PROCESS_NAME)  # pylint: disable=E1101
                 pid = shlex.split(str(ps_out))[1]
                 try:
                     sh.kill(pid)  # pylint: disable=E1101
-                    return action_result.set_status(phantom.APP_SUCCESS, SLACK_BOT_SUCCESS_SLACK_BOT_STOPPED)
+                    return action_result.set_status(
+                        phantom.APP_SUCCESS, SLACK_BOT_SUCCESS_SLACK_BOT_STOPPED
+                    )
                 except Exception:
-                    return action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_COUDNT_STOP_SLACK_BOT)
+                    return action_result.set_status(
+                        phantom.APP_ERROR, SLACK_BOT_ERROR_COUDNT_STOP_SLACK_BOT
+                    )
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, SLACK_BOT_ERROR_SLACK_BOT_NOT_RUNNING)
+                return action_result.set_status(
+                    phantom.APP_ERROR, SLACK_BOT_ERROR_SLACK_BOT_NOT_RUNNING
+                )
 
     def _on_poll(self, param):
         action_result = self.add_action_result(phantom.ActionResult(dict(param)))
@@ -705,17 +816,23 @@ class SlackBotConnector(phantom.BaseConnector):
                     self.save_progress(f"Container Count: {container_count}")
                     if container_count == 1234:
                         sh.kill(pid)  # pylint: disable=E1101
-                        self.save_progress(f"Container count set to 1234, stopping {SLACK_BOT_PROCESS_NAME} at pid {pid}")
+                        self.save_progress(
+                            f"Container count set to 1234, stopping {SLACK_BOT_PROCESS_NAME} at pid {pid}"
+                        )
                     elif container_count == int(pid):
                         sh.kill(pid)  # pylint: disable=E1101
                         self.save_progress("pid passed in as container count, stopping bot")
                         return action_result.set_status(phantom.APP_SUCCESS, "bot has been stopped")
                     else:
-                        self.save_progress("HINT: Set Maximum Containers to 1234 to restart slack_bot, or set to PID to stop slack_bot")
+                        self.save_progress(
+                            "HINT: Set Maximum Containers to 1234 to restart slack_bot, or set to PID to stop slack_bot"
+                        )
 
                 if SLACK_BOT_PROCESS_NAME in sh.ps("ww", pid):  # pylint: disable=E1101
                     self.save_progress(f"Detected Slack Bot running with pid {pid}")
-                    return action_result.set_status(phantom.APP_SUCCESS, SLACK_BOT_SUCCESS_SLACK_BOT_RUNNING)
+                    return action_result.set_status(
+                        phantom.APP_SUCCESS, SLACK_BOT_SUCCESS_SLACK_BOT_RUNNING
+                    )
             except Exception:
                 pass
 
@@ -726,15 +843,21 @@ class SlackBotConnector(phantom.BaseConnector):
             ps_out = sh.grep(sh.ps("ww", "aux"), SLACK_BOT_PROCESS_NAME)  # pylint: disable=E1101
             old_pid = shlex.split(str(ps_out))[1]
             if app_version not in ps_out:
-                self.save_progress(f"Found an old version of slack_bot running with pid {old_pid}, going to kill it")
+                self.save_progress(
+                    f"Found an old version of slack_bot running with pid {old_pid}, going to kill it"
+                )
                 sh.kill(old_pid)  # pylint: disable=E1101
             elif asset_id in ps_out:  # pylint: disable=E1101
                 self._state["pid"] = int(old_pid)
-                return action_result.set_status(phantom.APP_SUCCESS, SLACK_BOT_ERROR_SLACK_BOT_RUNNING_WITH_SAME_BOT_TOKEN)
+                return action_result.set_status(
+                    phantom.APP_SUCCESS, SLACK_BOT_ERROR_SLACK_BOT_RUNNING_WITH_SAME_BOT_TOKEN
+                )
         except Exception:
             pass
 
-        slack_bot_filename = os.path.join(os.path.dirname(os.path.realpath(__file__)), SLACK_BOT_PROCESS_NAME)
+        slack_bot_filename = os.path.join(
+            os.path.dirname(os.path.realpath(__file__)), SLACK_BOT_PROCESS_NAME
+        )
 
         # check if the socket token is valid
         headers = {"Authorization": f"Bearer {self._socket_token}"}

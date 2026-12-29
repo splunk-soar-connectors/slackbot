@@ -27,35 +27,64 @@ class RunActionCommand(Command):
 
     def configure_parser(self, parser) -> None:
         """Configure the parser for this command."""
-        no_asset_message = "If no asset is specified, the given action will run on all possible assets"
+        no_asset_message = (
+            "If no asset is specified, the given action will run on all possible assets"
+        )
 
         parser.add_argument("container", type=int, help="ID of the container to run the action on")
         parser.add_argument("action_name", help="Name of the action to run")
 
         app_group = parser.add_mutually_exclusive_group(required=False)
-        app_group.add_argument("-a", "--app-id", type=int, help="The app ID to which the action belongs")
-        app_group.add_argument("-p", "--app-name", help="The app name to which the action belongs. Case-insensitive")
+        app_group.add_argument(
+            "-a", "--app-id", type=int, help="The app ID to which the action belongs"
+        )
+        app_group.add_argument(
+            "-p", "--app-name", help="The app name to which the action belongs. Case-insensitive"
+        )
 
         asset_group = parser.add_mutually_exclusive_group(required=False)
-        asset_group.add_argument("-n", "--asset-name", help=f"Name of the asset to run the action on. {no_asset_message}")
-        asset_group.add_argument("-i", "--asset-id", type=int, help=f"ID of the asset to run the action on. {no_asset_message}")
+        asset_group.add_argument(
+            "-n", "--asset-name", help=f"Name of the asset to run the action on. {no_asset_message}"
+        )
+        asset_group.add_argument(
+            "-i",
+            "--asset-id",
+            type=int,
+            help=f"ID of the asset to run the action on. {no_asset_message}",
+        )
 
-        parser.add_argument("--name", default="Slack generated action", help="Name for the action run")
-        parser.add_argument("--type", dest="action_type", default="soarbot", help="Type of action run")
-        parser.add_argument("--parameters", nargs="*", help="List of parameter/value pairs in the format param1:value1 param2:value2")
+        parser.add_argument(
+            "--name", default="Slack generated action", help="Name for the action run"
+        )
+        parser.add_argument(
+            "--type", dest="action_type", default="soarbot", help="Type of action run"
+        )
+        parser.add_argument(
+            "--parameters",
+            nargs="*",
+            help="List of parameter/value pairs in the format param1:value1 param2:value2",
+        )
 
     def _query_actions(self, parsed_args) -> Result:
         query_parameters = {
             "page_size": 10,
-            "_filter_action__iexact": self.slack_bot._create_query_string(getattr(parsed_args, "action_name", None)),
-            "_filter_app__name__iexact": self.slack_bot._create_query_string(getattr(parsed_args, "app_name", None)),
+            "_filter_action__iexact": self.slack_bot._create_query_string(
+                getattr(parsed_args, "action_name", None)
+            ),
+            "_filter_app__name__iexact": self.slack_bot._create_query_string(
+                getattr(parsed_args, "app_name", None)
+            ),
             "_filter_app": getattr(parsed_args, "app_id", None),
         }
         # Remove empty filters
-        query_parameters = {key: value for key, value in query_parameters.items() if value is not None}
+        query_parameters = {
+            key: value for key, value in query_parameters.items() if value is not None
+        }
 
         try:
-            get_action_request = self.slack_bot._soar_get(SoarRestEndpoint.APP_ACTION, query_parameters=query_parameters)
+            get_action_request = self.slack_bot._soar_get(
+                SoarRestEndpoint.APP_ACTION, query_parameters=query_parameters
+            )
             get_action_request.raise_for_status()
             action_info = get_action_request.json()
         except Exception as e:
@@ -66,16 +95,24 @@ class RunActionCommand(Command):
     def _query_asset(self, parsed_args) -> Result:
         query_parameters = {
             "page_size": 10,
-            "_filter_name__iexact": self.slack_bot._create_query_string(getattr(parsed_args, "asset_name", None)),
+            "_filter_name__iexact": self.slack_bot._create_query_string(
+                getattr(parsed_args, "asset_name", None)
+            ),
             "_filter_id": getattr(parsed_args, "asset_id", None),
             "_filter_app": getattr(parsed_args, "app_id", None),
-            "_filter_app__name__iexact": self.slack_bot._create_query_string(getattr(parsed_args, "app_name", None)),
+            "_filter_app__name__iexact": self.slack_bot._create_query_string(
+                getattr(parsed_args, "app_name", None)
+            ),
         }
         # Remove empty filters
-        query_parameters = {key: value for key, value in query_parameters.items() if value is not None}
+        query_parameters = {
+            key: value for key, value in query_parameters.items() if value is not None
+        }
 
         try:
-            get_asset_request = self.slack_bot._soar_get(SoarRestEndpoint.ASSET, query_parameters=query_parameters)
+            get_asset_request = self.slack_bot._soar_get(
+                SoarRestEndpoint.ASSET, query_parameters=query_parameters
+            )
             get_asset_request.raise_for_status()
             asset_info = get_asset_request.json()
         except Exception as e:
@@ -149,7 +186,9 @@ class RunActionCommand(Command):
             if action_info is None:
                 return FailureResult(f'Failed to find action "{action_name}" for app ID {app_id}')
 
-            create_target_result = self._create_target(action=action_info, app_id=app_id, asset_ids=[asset["id"]], parameters=parameters)
+            create_target_result = self._create_target(
+                action=action_info, app_id=app_id, asset_ids=[asset["id"]], parameters=parameters
+            )
             if not create_target_result.success:
                 return create_target_result
             targets.append(create_target_result.result)
@@ -167,7 +206,9 @@ class RunActionCommand(Command):
                     continue
 
                 asset_ids = [asset["id"] for asset in assets_by_app_id[app_id]]
-                create_target_result = self._create_target(action=action, app_id=app_id, asset_ids=asset_ids, parameters=parameters)
+                create_target_result = self._create_target(
+                    action=action, app_id=app_id, asset_ids=asset_ids, parameters=parameters
+                )
                 if not create_target_result.success:
                     return create_target_result
                 targets.append(create_target_result.result)
@@ -187,7 +228,9 @@ class RunActionCommand(Command):
 
         request_body = result.result
         try:
-            action_run_request = self.slack_bot._soar_post(SoarRestEndpoint.ACTION_RUN, body=request_body)
+            action_run_request = self.slack_bot._soar_post(
+                SoarRestEndpoint.ACTION_RUN, body=request_body
+            )
             response = action_run_request.json()
         except Exception as e:
             return f"Failed to run action: Could not connect to Phantom REST endpoint: {e}"
@@ -207,6 +250,8 @@ class RunActionCommand(Command):
 
         action_url = f"{self.slack_bot.phantom_url}mission/{parsed_args.container}/analyst/action_run/{run_id}"
 
-        self.slack_bot._post_message(f"Action run URL: {action_url}", self.channel, code_block=False)
+        self.slack_bot._post_message(
+            f"Action run URL: {action_url}", self.channel, code_block=False
+        )
 
         return f"Message: {response['message']}\nAction run ID: {run_id}"

@@ -34,16 +34,47 @@ class GetContainerCommand(Command):
         """Configure the parser for this command."""
 
         ored_list_help = "Space-separated. Any matches will be included (OR)"
-        parser.add_argument("--id", dest="container_id", type=int, help="The container ID to filter on")
+        parser.add_argument(
+            "--id", dest="container_id", type=int, help="The container ID to filter on"
+        )
         parser.add_argument("--name", help="The container name to filter on. Case insensitive")
         parser.add_argument("--tags", nargs="*", help=f"The tags to filter on. {ored_list_help}")
-        parser.add_argument("--labels", nargs="*", help=f"The container labels to filter on. {ored_list_help}")
-        parser.add_argument("--statuses", nargs="*", help=f"The container statuses to filter on. {ored_list_help}")
-        parser.add_argument("--owners", nargs="*", help=f"The container owners to filter on. {ored_list_help}")
-        parser.add_argument("--sort-by", default="id", choices=["id", "name"], type=str.lower, help="The sort key to use")
-        parser.add_argument("--sort-order", default="desc", choices=["asc", "desc"], type=str.lower, help="The sort order to use")
-        parser.add_argument("--limit", default=10, type=int, help="The number of results to show. Specify 0 to show all results")
-        parser.add_argument("-s", "--short", default=False, action="store_true", help="If specified, prints the output in a compact format")
+        parser.add_argument(
+            "--labels", nargs="*", help=f"The container labels to filter on. {ored_list_help}"
+        )
+        parser.add_argument(
+            "--statuses", nargs="*", help=f"The container statuses to filter on. {ored_list_help}"
+        )
+        parser.add_argument(
+            "--owners", nargs="*", help=f"The container owners to filter on. {ored_list_help}"
+        )
+        parser.add_argument(
+            "--sort-by",
+            default="id",
+            choices=["id", "name"],
+            type=str.lower,
+            help="The sort key to use",
+        )
+        parser.add_argument(
+            "--sort-order",
+            default="desc",
+            choices=["asc", "desc"],
+            type=str.lower,
+            help="The sort order to use",
+        )
+        parser.add_argument(
+            "--limit",
+            default=10,
+            type=int,
+            help="The number of results to show. Specify 0 to show all results",
+        )
+        parser.add_argument(
+            "-s",
+            "--short",
+            default=False,
+            action="store_true",
+            help="If specified, prints the output in a compact format",
+        )
 
     def _query_containers(self, parsed_args) -> Result:
         query_parameters = {
@@ -51,17 +82,23 @@ class GetContainerCommand(Command):
             "sort": parsed_args.sort_by,
             "order": parsed_args.sort_order,
             "_filter_id": getattr(parsed_args, "container_id", None),
-            "_filter_name__icontains": self.slack_bot._create_query_string(getattr(parsed_args, "name", None)),
+            "_filter_name__icontains": self.slack_bot._create_query_string(
+                getattr(parsed_args, "name", None)
+            ),
             "_filter_tags__has_any_keys": getattr(parsed_args, "tags", None),
             "_filter_label__in": getattr(parsed_args, "labels", None),
             "_filter_status__name__in": getattr(parsed_args, "statuses", None),
             "_filter_owner_name__in": getattr(parsed_args, "owners", None),
         }
         # Remove empty filters
-        query_parameters = {key: value for key, value in query_parameters.items() if value is not None}
+        query_parameters = {
+            key: value for key, value in query_parameters.items() if value is not None
+        }
 
         try:
-            get_container_request = self.slack_bot._soar_get(SoarRestEndpoint.CONTAINER, query_parameters=query_parameters)
+            get_container_request = self.slack_bot._soar_get(
+                SoarRestEndpoint.CONTAINER, query_parameters=query_parameters
+            )
             get_container_request.raise_for_status()
             container_info = get_container_request.json()
         except Exception as e:

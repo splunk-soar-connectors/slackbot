@@ -24,18 +24,50 @@ class GetPlaybookCommand(Command):
     """Get Playbook Command."""
 
     COMMAND_NAME = "get_playbook"
-    COMMAND_DESCRIPTION = "Query for playbooks. Only playbooks matching ALL specified filters will be returned (AND)"
+    COMMAND_DESCRIPTION = (
+        "Query for playbooks. Only playbooks matching ALL specified filters will be returned (AND)"
+    )
 
     def configure_parser(self, parser) -> None:
         """Configure the parser for this command."""
         parser.add_argument("--name", help="The playbook name to filter on. Case insensitive")
-        parser.add_argument("--status", choices=["active", "inactive", "draft"], type=str.lower, help="The playbook status to filter on")
-        parser.add_argument("--type", dest="playbook_type", help="The playbook type to filter on. Case insensitive")
+        parser.add_argument(
+            "--status",
+            choices=["active", "inactive", "draft"],
+            type=str.lower,
+            help="The playbook status to filter on",
+        )
+        parser.add_argument(
+            "--type", dest="playbook_type", help="The playbook type to filter on. Case insensitive"
+        )
         parser.add_argument("--repo", help="The repo name to filter on")
-        parser.add_argument("--sort-by", default="name", choices=["name", "type"], type=str.lower, help="The sort key to use")
-        parser.add_argument("--sort-order", default="asc", choices=["asc", "desc"], type=str.lower, help="The sort order to use")
-        parser.add_argument("--limit", default=10, type=int, help="The number of results to show. Specify 0 to show all results")
-        parser.add_argument("-s", "--short", default=False, action="store_true", help="If specified, prints the output in a compact format")
+        parser.add_argument(
+            "--sort-by",
+            default="name",
+            choices=["name", "type"],
+            type=str.lower,
+            help="The sort key to use",
+        )
+        parser.add_argument(
+            "--sort-order",
+            default="asc",
+            choices=["asc", "desc"],
+            type=str.lower,
+            help="The sort order to use",
+        )
+        parser.add_argument(
+            "--limit",
+            default=10,
+            type=int,
+            help="The number of results to show. Specify 0 to show all results",
+        )
+        parser.add_argument(
+            "-s",
+            "--short",
+            default=False,
+            action="store_true",
+            help="If specified, prints the output in a compact format",
+        )
 
     def _query_playbooks(self, parsed_args) -> Result:
         status_arg = getattr(parsed_args, "status", None)
@@ -56,17 +88,27 @@ class GetPlaybookCommand(Command):
             "page_size": parsed_args.limit,
             "sort": sort_filter,
             "order": parsed_args.sort_order,
-            "_filter_name__icontains": self.slack_bot._create_query_string(getattr(parsed_args, "name", None)),
+            "_filter_name__icontains": self.slack_bot._create_query_string(
+                getattr(parsed_args, "name", None)
+            ),
             "_filter_active": active_filter,
             "_filter_draft_mode": draft_filter,
-            "_filter_playbook_type__icontains": self.slack_bot._create_query_string(getattr(parsed_args, "playbook_type", None)),
-            "_filter_scm__name": self.slack_bot._create_query_string(getattr(parsed_args, "repo", None)),
+            "_filter_playbook_type__icontains": self.slack_bot._create_query_string(
+                getattr(parsed_args, "playbook_type", None)
+            ),
+            "_filter_scm__name": self.slack_bot._create_query_string(
+                getattr(parsed_args, "repo", None)
+            ),
         }
         # Remove empty filters
-        query_parameters = {key: value for key, value in query_parameters.items() if value is not None}
+        query_parameters = {
+            key: value for key, value in query_parameters.items() if value is not None
+        }
 
         try:
-            get_playbook_request = self.slack_bot._soar_get(SoarRestEndpoint.PLAYBOOK, query_parameters=query_parameters)
+            get_playbook_request = self.slack_bot._soar_get(
+                SoarRestEndpoint.PLAYBOOK, query_parameters=query_parameters
+            )
             get_playbook_request.raise_for_status()
             playbook_info = get_playbook_request.json()
         except Exception as e:
@@ -106,7 +148,9 @@ class GetPlaybookCommand(Command):
                     playbook_status = "Inactive"
 
                 if parsed_args.short:
-                    message_list.append(f" Type: {playbook_type}".ljust(20) + f" Name: {playbook_name}")
+                    message_list.append(
+                        f" Type: {playbook_type}".ljust(20) + f" Name: {playbook_name}"
+                    )
                 else:
                     message_list.append(f"Name: {playbook_name}")
                     message_list.append(f"Version: {playbook_version}")

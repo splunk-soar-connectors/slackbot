@@ -24,22 +24,51 @@ class GetActionCommand(Command):
     """Get Action Command."""
 
     COMMAND_NAME = "get_action"
-    COMMAND_DESCRIPTION = "Query for actions. Only actions matching ALL specified filters will be returned (AND)"
+    COMMAND_DESCRIPTION = (
+        "Query for actions. Only actions matching ALL specified filters will be returned (AND)"
+    )
 
     def configure_parser(self, parser) -> None:
         """Configure the parser for this command."""
         parser.add_argument("--name", help="The action name to filter on. Case insensitive")
         parser.add_argument("--app", help="The app name to filter on. Case insensitive")
-        parser.add_argument("--type", dest="action_type", help="The action type to filter on. Case insensitive")
-        parser.add_argument("--sort-by", default="name", choices=["name", "type"], type=str.lower, help="The sort key to use")
-        parser.add_argument("--sort-order", default="asc", choices=["asc", "desc"], type=str.lower, help="The sort order to use")
-        parser.add_argument("--limit", default=10, type=int, help="The number of results to show. Specify 0 to show all results")
+        parser.add_argument(
+            "--type", dest="action_type", help="The action type to filter on. Case insensitive"
+        )
+        parser.add_argument(
+            "--sort-by",
+            default="name",
+            choices=["name", "type"],
+            type=str.lower,
+            help="The sort key to use",
+        )
+        parser.add_argument(
+            "--sort-order",
+            default="asc",
+            choices=["asc", "desc"],
+            type=str.lower,
+            help="The sort order to use",
+        )
+        parser.add_argument(
+            "--limit",
+            default=10,
+            type=int,
+            help="The number of results to show. Specify 0 to show all results",
+        )
         verbosity_group = parser.add_mutually_exclusive_group(required=False)
         verbosity_group.add_argument(
-            "-s", "--short", default=False, action="store_true", help="If specified, prints the output in a compact format"
+            "-s",
+            "--short",
+            default=False,
+            action="store_true",
+            help="If specified, prints the output in a compact format",
         )
         verbosity_group.add_argument(
-            "-v", "--verbose", default=False, action="store_true", help="If specified, prints extra information about actions"
+            "-v",
+            "--verbose",
+            default=False,
+            action="store_true",
+            help="If specified, prints extra information about actions",
         )
 
     def _query_actions(self, parsed_args) -> Result:
@@ -51,15 +80,25 @@ class GetActionCommand(Command):
             "page_size": parsed_args.limit,
             "sort": sort_filter,
             "order": parsed_args.sort_order,
-            "_filter_action__icontains": self.slack_bot._create_query_string(getattr(parsed_args, "name", None)),
-            "_filter_app__name__icontains": self.slack_bot._create_query_string(getattr(parsed_args, "app", None)),
-            "_filter_type__icontains": self.slack_bot._create_query_string(getattr(parsed_args, "action_type", None)),
+            "_filter_action__icontains": self.slack_bot._create_query_string(
+                getattr(parsed_args, "name", None)
+            ),
+            "_filter_app__name__icontains": self.slack_bot._create_query_string(
+                getattr(parsed_args, "app", None)
+            ),
+            "_filter_type__icontains": self.slack_bot._create_query_string(
+                getattr(parsed_args, "action_type", None)
+            ),
         }
         # Remove empty filters
-        query_parameters = {key: value for key, value in query_parameters.items() if value is not None}
+        query_parameters = {
+            key: value for key, value in query_parameters.items() if value is not None
+        }
 
         try:
-            get_action_request = self.slack_bot._soar_get(SoarRestEndpoint.APP_ACTION, query_parameters=query_parameters)
+            get_action_request = self.slack_bot._soar_get(
+                SoarRestEndpoint.APP_ACTION, query_parameters=query_parameters
+            )
             get_action_request.raise_for_status()
             action_info = get_action_request.json()
         except Exception as e:
@@ -130,7 +169,9 @@ class GetActionCommand(Command):
                     if parsed_args.verbose:
                         message_list.append("Parameters:")
                         for parameter_name, parameter_info in action.get("parameters", {}).items():
-                            message_list.append(self._format_parameter(parameter_name, parameter_info))
+                            message_list.append(
+                                self._format_parameter(parameter_name, parameter_info)
+                            )
                     message_list.append("")
             except Exception:
                 failure_message = f"Could not parse action info for action {action_name}"
