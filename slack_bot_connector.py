@@ -736,9 +736,7 @@ class SlackBotConnector(phantom.BaseConnector):
         except Exception:
             pass
 
-        slack_bot_filename = os.path.join(
-            os.path.dirname(os.path.realpath(__file__)), SLACK_BOT_PROCESS_NAME
-        )
+        slack_bot_filename = str(Path(os.path.realpath(__file__)).parent / SLACK_BOT_PROCESS_NAME)
 
         # check if the socket token is valid
         headers = {"Authorization": f"Bearer {self._socket_token}"}
@@ -855,9 +853,7 @@ class SlackBotConnector(phantom.BaseConnector):
         except Exception:
             pass
 
-        slack_bot_filename = os.path.join(
-            os.path.dirname(os.path.realpath(__file__)), SLACK_BOT_PROCESS_NAME
-        )
+        slack_bot_filename = str(Path(os.path.realpath(__file__)).parent / SLACK_BOT_PROCESS_NAME)
 
         # check if the socket token is valid
         headers = {"Authorization": f"Bearer {self._socket_token}"}
