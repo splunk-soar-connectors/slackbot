@@ -42,7 +42,6 @@ from slack_bot_enums import CommandPermission, SoarRestEndpoint
 from utils.sb_query import create_query_string
 from utils.sb_result import FailureResult, Result, SuccessResult
 
-
 urllib3.disable_warnings()
 
 
