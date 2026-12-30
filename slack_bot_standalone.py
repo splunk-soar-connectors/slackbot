@@ -31,13 +31,13 @@ import urllib3
 from slack_bolt import App as slack_app
 from slack_bolt.adapter.socket_mode import SocketModeHandler
 
+import slack_bot_consts as consts
 from commands.sb_debug import DebugCommand
 from commands.sb_get_action import GetActionCommand
 from commands.sb_get_container import GetContainerCommand
 from commands.sb_get_playbook import GetPlaybookCommand
 from commands.sb_run_action import RunActionCommand
 from commands.sb_run_playbook import RunPlaybookCommand
-from slack_bot_consts import *
 from slack_bot_enums import CommandPermission, SoarRestEndpoint
 from utils.sb_query import create_query_string
 from utils.sb_result import FailureResult, Result, SuccessResult
@@ -102,7 +102,7 @@ def decrypt_state(asset_id, decrypt_var, token_name):
     :param decrypt_var: Variable needs to be decrypted
     :return: decrypted variable
     """
-    logging.debug(SLACK_BOT_DECRYPT_TOKEN.format(token_name))  # nosemgrep
+    logging.debug(consts.SLACK_BOT_DECRYPT_TOKEN.format(token_name))  # nosemgrep
     return encryption_helper.decrypt(decrypt_var, asset_id)
 
 
@@ -159,7 +159,7 @@ class SlackBot:
             headers=self.headers,
             auth=self.auth,
             verify=self.verify,
-            timeout=SLACK_BOT_DEFAULT_TIMEOUT,
+            timeout=consts.SLACK_BOT_DEFAULT_TIMEOUT,
         )
 
     def _soar_post(self, endpoint: SoarRestEndpoint, body: Optional[dict] = None):
@@ -173,7 +173,7 @@ class SlackBot:
             headers=self.headers,
             auth=self.auth,
             verify=self.verify,
-            timeout=SLACK_BOT_DEFAULT_TIMEOUT,
+            timeout=consts.SLACK_BOT_DEFAULT_TIMEOUT,
         )
 
     def _get_apps_by_app_ids(self, app_ids) -> Result:
@@ -261,7 +261,7 @@ class SlackBot:
         return sanitized_string
 
     def _post_message(self, message, channel, code_block=True):
-        url = SLACK_BASE_URL + "chat.postMessage"
+        url = consts.SLACK_BASE_URL + "chat.postMessage"
 
         body = {}
         body["channel"] = channel
@@ -269,15 +269,15 @@ class SlackBot:
         body["as_user"] = True
 
         if message:
-            if len(message) <= SLACK_BOT_JSON_MESSAGE_LIMIT:
+            if len(message) <= consts.SLACK_BOT_JSON_MESSAGE_LIMIT:
                 body["text"] = f"```{message}```" if code_block else message
-                requests.post(url, data=body, timeout=SLACK_BOT_DEFAULT_TIMEOUT)
+                requests.post(url, data=body, timeout=consts.SLACK_BOT_DEFAULT_TIMEOUT)
                 return
 
-            last_newline = message[: SLACK_BOT_JSON_MESSAGE_LIMIT - 1].rfind("\n")
+            last_newline = message[: consts.SLACK_BOT_JSON_MESSAGE_LIMIT - 1].rfind("\n")
             to_send = message[:last_newline]
             body["text"] = f"```{to_send}```" if code_block else to_send
-            requests.post(url, data=body, timeout=SLACK_BOT_DEFAULT_TIMEOUT)
+            requests.post(url, data=body, timeout=consts.SLACK_BOT_DEFAULT_TIMEOUT)
             self._post_message(message[last_newline + 1 :], channel, code_block=code_block)
 
     def _parse_action_parameters(
@@ -463,36 +463,36 @@ def main():
         app_version = state.get("app_version")
         bot_id = state.get("bot_id")
         ph_base_url = state.get("ph_base_url")
-        bot_token = state.get(SLACK_BOT_JSON_BOT_TOKEN)
-        socket_token = state.get(SLACK_BOT_JSON_SOCKET_TOKEN)
-        soar_auth_token = state.get(SLACK_BOT_JSON_SOAR_AUTH_TOKEN)
+        bot_token = state.get(consts.SLACK_BOT_JSON_BOT_TOKEN)
+        socket_token = state.get(consts.SLACK_BOT_JSON_SOCKET_TOKEN)
+        soar_auth_token = state.get(consts.SLACK_BOT_JSON_SOAR_AUTH_TOKEN)
         command_permissions = {
             permission: state.get(permission.value, False) for permission in CommandPermission
         }
-        permitted_users = state.get(SLACK_BOT_JSON_PERMITTED_USERS)
-        log_level = state.get(SLACK_BOT_JSON_LOG_LEVEL)
-        verify_server_cert = state.get(SLACK_BOT_JSON_VERIFY_SERVER_CERT, True)
+        permitted_users = state.get(consts.SLACK_BOT_JSON_PERMITTED_USERS)
+        log_level = state.get(consts.SLACK_BOT_JSON_LOG_LEVEL)
+        verify_server_cert = state.get(consts.SLACK_BOT_JSON_VERIFY_SERVER_CERT, True)
         logging.getLogger().setLevel(log_level)
 
         try:
             if bot_token:
                 bot_token = decrypt_state(asset_id, bot_token, "bot")
         except Exception:
-            logging.exception(SLACK_BOT_DECRYPTION_ERROR)
+            logging.exception(consts.SLACK_BOT_DECRYPTION_ERROR)
             sys.exit(1)
 
         try:
             if socket_token:
                 socket_token = decrypt_state(asset_id, socket_token, "socket")
         except Exception:
-            logging.exception(SLACK_BOT_DECRYPTION_ERROR)
+            logging.exception(consts.SLACK_BOT_DECRYPTION_ERROR)
             sys.exit(1)
 
         try:
             if soar_auth_token:
                 soar_auth_token = decrypt_state(asset_id, soar_auth_token, "soar_auth")
         except Exception:
-            logging.exception(SLACK_BOT_DECRYPTION_ERROR)
+            logging.exception(consts.SLACK_BOT_DECRYPTION_ERROR)
             sys.exit(1)
 
         sb = SlackBot(
@@ -603,7 +603,7 @@ def main():
         resp = requests.post(
             "https://slack.com/api/auth.test",
             data={"token": bot_config.BOT_TOKEN},
-            timeout=SLACK_BOT_DEFAULT_TIMEOUT,
+            timeout=consts.SLACK_BOT_DEFAULT_TIMEOUT,
         )
         resp_json = resp.json()
     except Exception:
