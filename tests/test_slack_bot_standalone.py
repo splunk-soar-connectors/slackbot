@@ -55,7 +55,7 @@ def _sanitize_malformed_link(result_queue):
 
 class SlackBotStandaloneTests(unittest.TestCase):
     def test_soar_certificate_verification_defaults_to_enabled(self):
-        self.assertTrue(_bot().verify)
+        assert _bot().verify
 
     def test_sanitize_unwraps_slack_links(self):
         assert (_bot()._sanitize("open <https://example.com|example>")) == ("open example")
