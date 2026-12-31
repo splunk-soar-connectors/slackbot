@@ -20,8 +20,8 @@
     "product_vendor": "Slack Technologies",
     "product_name": "Slack Bot",
     "product_version_regex": ".*",
-    "min_phantom_version": "6.3.0",
-    "python_version": "3.9, 3.13",
+    "min_phantom_version": "7.0.0",
+    "python_version": "3.13",
     "fips_compliant": true,
     "latest_tested_versions": [
         "Cloud API, January 6, 2023"
@@ -266,22 +266,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "slack_bolt",
-                "input_file": "wheels/shared/slack_bolt-1.23.0-py2.py3-none-any.whl"
-            },
-            {
-                "module": "slack_sdk",
-                "input_file": "wheels/shared/slack_sdk-3.43.0-py2.py3-none-any.whl"
-            },
-            {
-                "module": "sh",
-                "input_file": "wheels/shared/sh-1.12.14-py2.py3-none-any.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {
