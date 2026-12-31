@@ -1,7 +1,7 @@
 # Slack Bot
 
 Publisher: Splunk <br>
-Connector Version: 2.0.1 <br>
+Connector Version: 2.0.2 <br>
 Product Vendor: Slack Technologies <br>
 Product Name: Slack Bot <br>
 Minimum Product Version: 7.0.0
