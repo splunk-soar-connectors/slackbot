@@ -26,19 +26,16 @@ class CreateQueryStringTests(unittest.TestCase):
 
         assert ("%26") in (query_string)
         assert ("%3D") in (query_string)
-        self.assertEqual(
-            parse_qs(query_string.removeprefix("?")), {"_filter_name": [injected_value]}
-        )
+        assert (parse_qs(query_string.removeprefix("?"))) == ({"_filter_name": [injected_value]})
 
     def test_preserves_list_parameters(self):
         query_string = create_query_string({"_filter_id__in": ["first", "second"], "page_size": 0})
 
-        self.assertEqual(
-            parse_qs(query_string.removeprefix("?")),
+        assert (parse_qs(query_string.removeprefix("?"))) == (
             {
                 "_filter_id__in": ["first", "second"],
                 "page_size": ["0"],
-            },
+            }
         )
 
     def test_handles_empty_parameters(self):
