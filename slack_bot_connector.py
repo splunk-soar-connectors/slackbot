@@ -56,7 +56,7 @@ def _load_app_state(asset_id, app_connector=None):
     app_dir = os.path.dirname(os.path.abspath(__file__))
     state_file = f"{app_dir}/{asset_id}_state.json"
     real_state_file_path = os.path.realpath(state_file)
-    if not os.path.dirname(real_state_file_path) == app_dir:
+    if os.path.dirname(real_state_file_path) != app_dir:
         if app_connector:
             app_connector.debug_print("In _load_app_state: Invalid asset_id")
         return {}
