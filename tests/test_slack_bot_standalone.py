@@ -58,7 +58,7 @@ class SlackBotStandaloneTests(unittest.TestCase):
         self.assertTrue(_bot().verify)
 
     def test_sanitize_unwraps_slack_links(self):
-        self.assertEqual(_bot()._sanitize("open <https://example.com|example>"), "open example")
+        assert (_bot()._sanitize("open <https://example.com|example>")) == ("open example")
 
     def test_sanitize_returns_when_closing_bracket_precedes_opening_bracket(self):
         context = multiprocessing.get_context("spawn")

@@ -42,5 +42,5 @@ class CreateQueryStringTests(unittest.TestCase):
         )
 
     def test_handles_empty_parameters(self):
-        self.assertEqual(create_query_string({}), "")
-        self.assertEqual(create_query_string(None), "")
+        assert (create_query_string({})) == ("")
+        assert (create_query_string(None)) == ("")
