@@ -24,8 +24,8 @@ class CreateQueryStringTests(unittest.TestCase):
 
         query_string = create_query_string({"_filter_name": injected_value})
 
-        self.assertIn("%26", query_string)
-        self.assertIn("%3D", query_string)
+        assert ("%26") in (query_string)
+        assert ("%3D") in (query_string)
         self.assertEqual(
             parse_qs(query_string.removeprefix("?")), {"_filter_name": [injected_value]}
         )
