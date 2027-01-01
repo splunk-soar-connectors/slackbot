@@ -1,4 +1,4 @@
-# File: slack_bot_connector.py
+# This source file is slack_bot_connector.py.
 #
 # Copyright (c) 2023-2026 Splunk Inc.
 #
@@ -173,7 +173,6 @@ def handle_request(request, path):
             )
 
         callback_id = payload.get("callback_id")
-        # rest_log(f'Callback_id: {callback_id}')
         if not callback_id:
             return HttpResponse(
                 consts.SLACK_BOT_ERROR_CALLBACK_ID_NOT_FOUND, content_type="text/plain", status=400
@@ -182,7 +181,6 @@ def handle_request(request, path):
         try:
             callback_json = json.loads(UnicodeDammit(callback_id).unicode_markup)
         except Exception as e:
-            # rest_log(f'Callback parse error')
             return HttpResponse(
                 consts.SLACK_BOT_ERROR_PARSE_JSON_FROM_CALLBACK_ID.format(error=e),
                 content_type="text/plain",
@@ -190,7 +188,6 @@ def handle_request(request, path):
             )
 
         asset_id = callback_json.get("asset_id")
-        # rest_log(f'Asset retrieved: {asset_id}')
         try:
             int(asset_id)
         except ValueError:
@@ -221,7 +218,6 @@ def handle_request(request, path):
                 return RetVal(phantom.APP_ERROR, consts.SLACK_BOT_DECRYPTION_ERROR)
 
         their_token = payload.get("token")
-        # rest_log(f'My token: {my_token}, Their token: {their_token}')
 
         if not my_token or not their_token or my_token != their_token:
             return HttpResponse(
@@ -229,7 +225,6 @@ def handle_request(request, path):
             )
 
         qid = callback_json.get("qid")
-        # rest_log(f'Question ID: {qid}')
 
         if not qid:
             return HttpResponse(

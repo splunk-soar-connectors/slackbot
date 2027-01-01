@@ -1,4 +1,4 @@
-# File: sb_result.py
+# This source file is sb_result.py.
 #
 # Copyright (c) 2023-2026 Splunk Inc.
 #

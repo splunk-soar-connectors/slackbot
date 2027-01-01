@@ -1,4 +1,4 @@
-# File: sb_get_playbook.py
+# This source file is sb_get_playbook.py.
 #
 # Copyright (c) 2023-2026 Splunk Inc.
 #

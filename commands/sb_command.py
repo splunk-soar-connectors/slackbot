@@ -1,4 +1,4 @@
-# File: sb_command.py
+# This source file is sb_command.py.
 #
 # Copyright (c) 2023-2026 Splunk Inc.
 #

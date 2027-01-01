@@ -1,4 +1,4 @@
-# File: slack_bot_consts.py
+# This source file is slack_bot_consts.py.
 #
 # Copyright (c) 2023-2026 Splunk Inc.
 #

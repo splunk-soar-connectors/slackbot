@@ -1,4 +1,4 @@
-# File: sb_run_action.py
+# This source file is sb_run_action.py.
 #
 # Copyright (c) 2023-2026 Splunk Inc.
 #

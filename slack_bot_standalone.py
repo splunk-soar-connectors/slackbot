@@ -1,4 +1,4 @@
-# File: slack_bot_standalone.py
+# This source file is slack_bot_standalone.py.
 #
 # Copyright (c) 2023-2026 Splunk Inc.
 #

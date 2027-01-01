@@ -1,4 +1,4 @@
-# File: test_sb_query.py
+# This source file is test_sb_query.py.
 #
 # Copyright (c) 2026 Splunk Inc.
 #

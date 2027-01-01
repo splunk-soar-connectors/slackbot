@@ -1,4 +1,4 @@
-# File: sb_debug.py
+# This source file is sb_debug.py.
 #
 # Copyright (c) 2023-2026 Splunk Inc.
 #
