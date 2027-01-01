@@ -68,9 +68,9 @@ class SlackBotStandaloneTests(unittest.TestCase):
         process.join(timeout=2)
 
         try:
-            self.assertFalse(process.is_alive(), "Sanitizing malformed Slack links must terminate")
-            self.assertEqual(process.exitcode, 0)
-            self.assertEqual(result_queue.get(timeout=1), "get_container > <")
+            assert not process.is_alive(), "Sanitizing malformed Slack links must terminate"
+            assert process.exitcode == 0
+            assert result_queue.get(timeout=1) == "get_container > <"
         finally:
             if process.is_alive():
                 process.terminate()
